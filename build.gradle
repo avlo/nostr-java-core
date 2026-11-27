@@ -2,7 +2,7 @@ plugins {
     id 'java'
     id 'java-library'
     id 'maven-publish'
-    id 'org.springframework.boot' version '3.5.6'
+    id 'org.springframework.boot' version '3.5.16'
     id 'io.spring.dependency-management' version '1.1.7'
     id 'com.adarshr.test-logger' version '4.0.0'
     id 'jacoco'
@@ -36,6 +36,7 @@ dependencies {
     def lombok = rootProject.property("nostr-java.lombok")
     def googleGuava = rootProject.property("nostr-java.googleGuava")
     def jspecify = rootProject.property("nostr-java.jspecify")
+    def evalEx = '3.8.0'
 
     developmentOnly 'org.springframework.boot:spring-boot-devtools'
 
@@ -46,7 +47,7 @@ dependencies {
     implementation 'org.bouncycastle:bcprov-jdk18on:' + bouncyCastle
     implementation 'org.projectlombok:lombok:' + lombok
     implementation 'org.apache.commons:commons-lang3:' + apacheCommonsLang3
-    implementation 'com.ezylang:EvalEx:3.5.0'
+    implementation 'com.ezylang:EvalEx:' + evalEx
     api 'org.jspecify:jspecify:' + jspecify // "api" usable since plugins contain "java-library"
 
     annotationProcessor 'org.projectlombok:lombok:' + lombok
