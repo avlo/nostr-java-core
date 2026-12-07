@@ -8,20 +8,22 @@ import com.prosilion.nostr.tag.BaseTag;
 import com.prosilion.nostr.tag.IdentifierTag;
 import com.prosilion.nostr.user.PublicKey;
 import com.prosilion.nostr.util.Util;
-import java.lang.reflect.Field;
-import java.util.List;
-import java.util.Set;
-import java.util.function.Predicate;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import lombok.extern.slf4j.Slf4j;
-import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
+
+import java.lang.reflect.Field;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Slf4j
 class AddressTagTest {
@@ -200,7 +202,7 @@ class AddressTagTest {
     List<AddressTag> actualListContainsRelay = List.of(actualContainsRelay);
     List<? extends BaseTag> list1 = actualListContainsRelay.stream().map(expectedWithoutRelayTag.getClass()::cast).toList();
     Set<? extends BaseTag> collect1 = list1.stream().collect(Collectors.toSet());
-    assertFalse((collect1.contains(expectedWithoutRelayTag)));
+    assertTrue(collect1.contains(expectedWithoutRelayTag));
     assertTrue(collect1.stream().anyMatch(expectedWithoutRelayTag::equals));
 
     List<AddressTag> actualListNoContainsRelay = List.of(actualNoContainsRelay);
@@ -218,8 +220,34 @@ class AddressTagTest {
     List<AddressTag> actualListRelayDifferentValue = List.of(actualRelayTagDifferentValue);
     List<? extends BaseTag> list4 = actualListRelayDifferentValue.stream().map(expectedWithoutRelayTag.getClass()::cast).toList();
     Set<? extends BaseTag> collect4 = list4.stream().collect(Collectors.toSet());
-    assertFalse(collect4.contains(expectedWithoutRelayTag));
+    assertTrue(collect4.contains(expectedWithoutRelayTag));
     assertTrue(collect4.stream().anyMatch(expectedWithoutRelayTag::equals));
+  }
+
+  @Test
+  void mapGetterKeyValueTest() {
+    AddressTag tagOne = new AddressTag(
+       Kind.CURATION_SETS_FORMULA_EVENT,
+       new PublicKey("8052388490ed26dba821e76c256ca6afb6a73e87b630a284a45fc2b935e9210e"),
+       new IdentifierTag("1545192716"),
+       new Relay("ws://172.17.0.1:5556"));
+
+    AddressTag tagTwo = new AddressTag(
+       Kind.CURATION_SETS_FORMULA_EVENT,
+       new PublicKey("8052388490ed26dba821e76c256ca6afb6a73e87b630a284a45fc2b935e9210e"),
+       new IdentifierTag("1545192716"),
+       new Relay("ws://172.19.0.5:5556"));
+
+    assertEquals(tagOne, tagTwo);
+
+    Map<AddressTag, AddressTag> aTagMap = new HashMap<>();
+    aTagMap.put(tagOne, tagOne);
+
+    AddressTag tagOneMapEntry = aTagMap.get(tagOne);
+    assertEquals(tagOne, tagOneMapEntry);
+
+    AddressTag tagTwoMapEntry = aTagMap.get(tagTwo);
+    assertEquals(tagTwo, tagTwoMapEntry);
   }
 
   @Test

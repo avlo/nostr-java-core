@@ -74,7 +74,7 @@ public record AddressTag(
    */
   @Override
   public int hashCode() {
-    return Objects.hash(kind, publicKey, identifierTag, relay);
+    return Objects.hash(kind, publicKey, identifierTag);//, relay);
   }
 
   @JsonIgnore
