@@ -7,22 +7,25 @@ import com.prosilion.nostr.event.AddressableEvent;
 import com.prosilion.nostr.event.BadgeDefinitionGenericEvent;
 import com.prosilion.nostr.event.BaseEvent;
 import com.prosilion.nostr.event.FormulaEvent;
+import com.prosilion.nostr.event.GenericEventRecord;
 import com.prosilion.nostr.event.curated.BadgeDefinitionReputationEvent;
 import com.prosilion.nostr.event.curated.CuratedFormulaEvent;
 import com.prosilion.nostr.event.internal.Relay;
 import com.prosilion.nostr.tag.AddressTag;
 import com.prosilion.nostr.tag.BaseTag;
+import com.prosilion.nostr.tag.ExternalIdentityTag;
 import com.prosilion.nostr.tag.IdentifierTag;
 import com.prosilion.nostr.tag.ReferenceTag;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Stream;
-import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class BadgeDefinitionReputationEventTest extends EventTestFixtures {
   public static final Relay relay = new Relay("ws://localhost:5555");
@@ -333,6 +336,62 @@ public class BadgeDefinitionReputationEventTest extends EventTestFixtures {
     );
 
     assertEquals(1, badgeDefinitionReputationEvent.getTypeSpecificTags(IdentifierTag.class).size());
+
+    List<GenericEventRecord> externalIdentityTagList = Stream.of(badgeDefinitionUpvoteEvent, badgeDefinitionReputationEvent)
+       .map(BadgeDefinitionGenericEvent::asGenericEventRecord)
+       .filter(ger ->
+          ger.getTypeSpecificTags(ExternalIdentityTag.class).stream()
+             .toList().contains(EXTERNAL_IDENTITY_TAG))
+       .toList();
+
+    assertEquals(1, externalIdentityTagList.size());
+    assertEquals(externalIdentityTagList.getFirst().asGenericEventRecord(), badgeDefinitionReputationEvent.asGenericEventRecord());
+
+    List<GenericEventRecord> notExternalIdentityTagList = Stream.of(badgeDefinitionUpvoteEvent, badgeDefinitionReputationEvent)
+       .map(BadgeDefinitionGenericEvent::asGenericEventRecord)
+       .filter(ger ->
+          !ger.getTypeSpecificTags(ExternalIdentityTag.class).stream()
+             .toList().contains(EXTERNAL_IDENTITY_TAG))
+       .toList();
+
+    assertEquals(1, notExternalIdentityTagList.size());
+    assertEquals(notExternalIdentityTagList.getFirst().asGenericEventRecord(), badgeDefinitionUpvoteEvent.asGenericEventRecord());
+  }
+
+  @Test
+  void multipleUniqueIdentifierTags() {
+    BadgeDefinitionGenericEvent badgeDefinitionUpvoteEvent = new BadgeDefinitionGenericEvent(aImgIdentity, upvoteIdentifierTag, relay);
+    BadgeDefinitionGenericEvent badgeDefinitionDownvoteEvent = new BadgeDefinitionGenericEvent(aImgIdentity, downvoteIdentifierTag, relay);
+    
+    CuratedFormulaEvent plusOneFormulaEvent =
+       new CuratedFormulaEvent(aImgIdentity,
+          new FormulaEvent(
+             formulaCreator,
+             formulaUpvoteIdentifierTag,
+             badgeDefinitionUpvoteEvent,
+             PLUS_ONE_FORMULA,
+             relay),
+          new ReferenceTag(relayArgUrl),
+          relayArgRelay);
+    CuratedFormulaEvent minusOneFormulaEvent =
+       new CuratedFormulaEvent(aImgIdentity,
+          new FormulaEvent(
+             formulaCreator,
+             formulaDownvoteIdentifierTag,
+             badgeDefinitionDownvoteEvent,
+             MINUS_ONE_FORMULA,
+             relay),
+          new ReferenceTag(relayArgUrl),
+          relayArgRelay);
+    
+    List<BaseTag> baseTags = new ArrayList<>();
+    baseTags.add(new IdentifierTag("DIFFERENT_REPUTATION"));
+    BadgeDefinitionReputationEvent badgeDefinitionReputationEvent = new BadgeDefinitionReputationEvent(
+       aImgIdentity,
+       upvoteDefnCreator.getPublicKey(),
+       reputationIdentifierTag,
+       EXTERNAL_IDENTITY_TAG, baseTags, relay, List.of(plusOneFormulaEvent, minusOneFormulaEvent)
+    );
   }
 
   @Test

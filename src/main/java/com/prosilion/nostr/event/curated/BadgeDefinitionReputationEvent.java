@@ -16,16 +16,15 @@ import com.prosilion.nostr.tag.PubKeyTag;
 import com.prosilion.nostr.tag.SetsPairedEvent;
 import com.prosilion.nostr.user.Identity;
 import com.prosilion.nostr.user.PublicKey;
+import lombok.Getter;
+import lombok.NonNull;
+import org.apache.logging.log4j.util.Strings;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import lombok.Getter;
-import lombok.NonNull;
-import org.apache.logging.log4j.util.Strings;
 
 @Getter
 public class BadgeDefinitionReputationEvent extends BadgeDefinitionGenericEvent {
@@ -34,7 +33,7 @@ public class BadgeDefinitionReputationEvent extends BadgeDefinitionGenericEvent 
   public static final String CONCAT_INVALID_MATCHING_TAGS = Strings.concat(MATCHING_IDENTIFIER_TAGS_FOUND, " %s");
 
   @JsonIgnore
-  private final List<CuratedFormulaEvent> curatedFormulaEvents; // aTags
+  private final Set<CuratedFormulaEvent> curatedFormulaEvents; // aTags
 
   public BadgeDefinitionReputationEvent(
      @NonNull Identity reputationDefinitionCreatorIdentity,
@@ -69,7 +68,7 @@ public class BadgeDefinitionReputationEvent extends BadgeDefinitionGenericEvent 
        identifierTag,
        Stream.concat(
           Stream.concat(
-             TagMappedEventIF.throwIfEmpty(curatedFormulaEvents, MISSING_FORMULA_EVENTS)
+             TagMappedEventIF.throwIfEmpty(getDistinct(curatedFormulaEvents).stream().toList(), MISSING_FORMULA_EVENTS)
                 .map(AddressableEvent::asAddressableEventAddressTag),
              Stream.of(new PubKeyTag(reputationHostPublicKey))),
           Stream.concat(
@@ -79,7 +78,7 @@ public class BadgeDefinitionReputationEvent extends BadgeDefinitionGenericEvent 
                 .filter(Predicate.not(AddressTag.class::isInstance))
                 .filter(Predicate.not(PubKeyTag.class::isInstance)))),
        defaultContentFromFormulaOperators(identifierTag, curatedFormulaEvents), relay);
-    this.curatedFormulaEvents = curatedFormulaEvents;
+    this.curatedFormulaEvents = getDistinct(curatedFormulaEvents);
   }
 
   public BadgeDefinitionReputationEvent(
@@ -87,7 +86,12 @@ public class BadgeDefinitionReputationEvent extends BadgeDefinitionGenericEvent 
      @NonNull Function<AddressTag, CuratedFormulaEvent> eventTagFormulaEventFunction) {
     super(
        validateGenericConstructorKind(genericEventRecord, Kind.BADGE_DEFINITION_EVENT));
-    this.curatedFormulaEvents = mapTagsToEvents(this, eventTagFormulaEventFunction, AddressTag.class);
+    this.curatedFormulaEvents = new HashSet<>(mapTagsToEvents(this, eventTagFormulaEventFunction, AddressTag.class));
+  }
+
+  @JsonIgnore
+  public final List<CuratedFormulaEvent> getCuratedFormulaEvents() {
+    return curatedFormulaEvents.stream().toList();
   }
 
   @JsonIgnore
@@ -105,16 +109,14 @@ public class BadgeDefinitionReputationEvent extends BadgeDefinitionGenericEvent 
     return requireFirstTag(PubKeyTag.class).publicKey();
   }
 
-  private static String defaultContentFromFormulaOperators(IdentifierTag identifierTag, List<CuratedFormulaEvent> formulaEvents) {
-    final Set<CuratedFormulaEvent> distinctFormulaEvents = new HashSet<>(formulaEvents);
+  private static String defaultContentFromFormulaOperators(IdentifierTag identifierTag, List<CuratedFormulaEvent> curatedFormulaEvents) {
+    final Set<CuratedFormulaEvent> distinctFormulaEvents = getDistinct(curatedFormulaEvents);
     NostrException.testBoolean(
-       Objects.equals(
-          Long.valueOf(
-             distinctFormulaEvents.stream()
-                .map(CuratedFormulaEvent::getSetsPairedEvent)
-                .map(SetsPairedEvent::getDefinitionEventIdentifierTag)
-                .distinct().count()).intValue(),
-          formulaEvents.size()),
+       distinctFormulaEvents.stream()
+          .map(CuratedFormulaEvent::getSetsPairedEvent)
+          .map(SetsPairedEvent::getDefinitionEventIdentifierTag)
+          .distinct().count() ==
+          distinctFormulaEvents.size(),
        String.format(CONCAT_INVALID_MATCHING_TAGS, distinctFormulaEvents.stream()
           .map(CuratedFormulaEvent::getSetsPairedEvent)
           .map(SetsPairedEvent::getDefinitionEventIdentifierTag)
@@ -134,10 +136,14 @@ public class BadgeDefinitionReputationEvent extends BadgeDefinitionGenericEvent 
        "BadgeDefinitionReputationEvent CuratedFormulaEvent(s) operator(s) default content",
        identifierTag.getUuid(),
        identifierTag.getUuid(),
-       operatorFormatDisplayIterator(formulaEvents));
+       operatorFormatDisplayIterator(distinctFormulaEvents));
   }
 
-  private static String operatorFormatDisplayIterator(List<CuratedFormulaEvent> formulaEvents) {
+  private static Set<CuratedFormulaEvent> getDistinct(List<CuratedFormulaEvent> curatedFormulaEvents) {
+    return new HashSet<>(curatedFormulaEvents);
+  }
+
+  private static String operatorFormatDisplayIterator(Set<CuratedFormulaEvent> formulaEvents) {
     StringBuilder sb = new StringBuilder();
     formulaEvents.forEach(formula -> sb
        .append(" ")
