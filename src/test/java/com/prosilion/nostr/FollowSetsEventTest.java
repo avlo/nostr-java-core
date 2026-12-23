@@ -33,8 +33,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class FollowSetsEventTest extends EventTestFixtures {
   public static final Relay auxRelay = new Relay("ws://localhost:5555");
   public static final Identity authorIdentity = Identity.generateRandomIdentity();
-  public final IdentifierTag upvoteIdentifierTag = new IdentifierTag(EventTestFixtures.FORMULA_UNIT_UPVOTE);
-  public final IdentifierTag downvoteIdentifierTag = new IdentifierTag(EventTestFixtures.FORMULA_UNIT_DOWNVOTE);
+  public final IdentifierTag upvoteIdentifierTag = new IdentifierTag(EventTestFixtures.FORMULA_PLUS_ONE);
+  public final IdentifierTag downvoteIdentifierTag = new IdentifierTag(EventTestFixtures.FORMULA_MINUS_ONE);
   private static final String FORMULA_UNIT_UPVOTE = "FORMULA_UNIT_UPVOTE";
   private static final String FORMULA_UNIT_DOWNVOTE = "FORMULA_UNIT_DOWNVOTE";
   private static final IdentifierTag formulaUnitUpvote = new IdentifierTag(FORMULA_UNIT_UPVOTE);

@@ -16,9 +16,10 @@ import com.prosilion.nostr.tag.SetsPairedEvent;
 import com.prosilion.nostr.tag.SetsPairedEventTagIF;
 import com.prosilion.nostr.user.Identity;
 import com.prosilion.nostr.user.PublicKey;
-import java.util.List;
 import lombok.Getter;
 import lombok.NonNull;
+import java.util.List;
+import java.util.Objects;
 
 @Getter
 public class CuratedFormulaEvent extends AbstractSetsEvent implements SetsPairedEventTagIF {
@@ -38,7 +39,9 @@ public class CuratedFormulaEvent extends AbstractSetsEvent implements SetsPaired
     super(
        identity,
        Kind.CURATION_SETS_FORMULA_EVENT,
-       hashedAddressTag(formulaEvent.requireFirstTag(AddressTag.class)),
+       hashedAddressTagIdentifierTag(
+          formulaEvent.requireFirstTag(AddressTag.class),
+          formulaEvent.requireFirstTag(IdentifierTag.class)),
        new SetsPairedEvent(
           fillAddressTag(
              new AddressTag(
@@ -76,6 +79,23 @@ public class CuratedFormulaEvent extends AbstractSetsEvent implements SetsPaired
           fillEventTag(
              genericEventRecord.requireFirstTag(EventTag.class),
              genericEventRecord.requireFirstTag(ReferenceTag.class))));
+  }
+
+  public static IdentifierTag hashedAddressTagIdentifierTag(AddressTag formulaEventAddressTag, IdentifierTag formulaEventIdentifierTag) {
+    /*
+    hashing mechanism split as follows since other routines must use the same split
+     */
+    String innerHash = String.valueOf(   // hash( badgeDefnUpVote.asAddressTag ) == 1367861445
+       Objects.hash(                   // hash( badgeDefnDownVote.asAddressTag ) == 1545192716
+          formulaEventAddressTag.getKind().getValue(),
+          formulaEventAddressTag.getPublicKey().toHexString(),
+          formulaEventAddressTag.getIdentifierTag().getUuid()));
+    String outerHash = String.valueOf(   // hash( 1367861445, FORMULA_UNIT_UPVOTE ) == -1057041578
+       Objects.hash(                   // hash( 1545192716, FORMULA_UNIT_DOWNVOTE ) ==  1953433480
+          innerHash,
+          formulaEventIdentifierTag.getUuid()));
+    IdentifierTag identifierTag = new IdentifierTag(outerHash);
+    return identifierTag;
   }
 
   @JsonIgnore

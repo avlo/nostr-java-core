@@ -81,7 +81,7 @@ public class EventMessageBadgeAwardReputationEventDeserializerTest extends Event
   @Test
   void testDeserializeBadgeAwardReputationEventObject() throws IOException {
     ExternalIdentityTag externalIdentityTag = new ExternalIdentityTag("platform", "identity", "proof");
-    IdentifierTag formulaPlusOneIdentifierTag = new IdentifierTag(FORMULA_UNIT_UPVOTE);
+    IdentifierTag formulaPlusOneIdentifierTag = new IdentifierTag(FORMULA_PLUS_ONE);
 
     BadgeDefinitionGenericEvent badgeDefnUpvoteEvent = new BadgeDefinitionGenericEvent(upvoteDefnCreator, upvoteIdentifierTag, relay);
 

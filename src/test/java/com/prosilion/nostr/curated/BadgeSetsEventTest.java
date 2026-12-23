@@ -34,7 +34,7 @@ public class BadgeSetsEventTest extends EventTestFixtures {
           aImgIdentity,
           new FormulaEvent(
              formulaCreator,
-             formulaUpvoteIdentifierTag,
+             formulaPlusOneIdentifierTag,
              defnEvent_NoNo_Upvote,
              PLUS_ONE_FORMULA,
              relayArgRelay),
@@ -46,7 +46,7 @@ public class BadgeSetsEventTest extends EventTestFixtures {
           aImgIdentity,
           new FormulaEvent(
              formulaCreator,
-             formulaDownvoteIdentifierTag,
+             formulaMinusOneIdentifierTag,
              defnEvent_NoNo_Downvote,
              MINUS_ONE_FORMULA,
              relayArgRelay),

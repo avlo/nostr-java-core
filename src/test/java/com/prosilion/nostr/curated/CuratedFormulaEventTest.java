@@ -2,7 +2,6 @@ package com.prosilion.nostr.curated;
 
 import com.prosilion.nostr.EventTestFixtures;
 import com.prosilion.nostr.NostrException;
-import com.prosilion.nostr.event.AbstractSetsEvent;
 import com.prosilion.nostr.event.FormulaEvent;
 import com.prosilion.nostr.event.GenericEventRecord;
 import com.prosilion.nostr.event.curated.CuratedFormulaEvent;
@@ -12,7 +11,7 @@ import com.prosilion.nostr.tag.IdentifierTag;
 import com.prosilion.nostr.tag.ReferenceTag;
 import com.prosilion.nostr.tag.SetsPairedEvent;
 import org.junit.jupiter.api.Test;
-
+import java.util.Objects;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -26,9 +25,9 @@ public class CuratedFormulaEventTest extends EventTestFixtures {
   final void testCanonicalCtorAgainstGenericEventRecordCtor() {
     FormulaEvent formulaEvent = new FormulaEvent(
        formulaCreator,
-       formulaUpvoteIdentifierTag,
+       formulaPlusOneIdentifierTag,
        defnEvent_YesYes_Upvote,
-       "+1",
+       PLUS_ONE_FORMULA,
        relayArgRelay);
     ReferenceTag referenceTag = new ReferenceTag(relayArgUrl);
 
@@ -42,14 +41,20 @@ public class CuratedFormulaEventTest extends EventTestFixtures {
     assertEquals(formulaEvent.getId(), expected.requireFirstTag(EventTag.class).eventId());
 
     AddressTag downvoteEventAsAddressableAddressTag = defnEvent_YesYes_Downvote.asAddressableEventAddressTag();
-    IdentifierTag expectedDownvoteIdentifierTag = AbstractSetsEvent.hashedAddressTag(downvoteEventAsAddressableAddressTag);
-    assertEquals(new IdentifierTag("1545192716"), expectedDownvoteIdentifierTag);
+    IdentifierTag expectedDownvoteIdentifierTag = CuratedFormulaEvent.hashedAddressTagIdentifierTag(
+       downvoteEventAsAddressableAddressTag,
+       formulaMinusOneIdentifierTag);
+    assertEquals(new IdentifierTag("1953433480"), expectedDownvoteIdentifierTag);
 
     AddressTag upvoteEventAsAddressableAddressTag = defnEvent_YesYes_Upvote.asAddressableEventAddressTag();
-    IdentifierTag expectedUpvoteIdentifierTag = AbstractSetsEvent.hashedAddressTag(upvoteEventAsAddressableAddressTag);
-    assertEquals(new IdentifierTag("1367861445"), expectedUpvoteIdentifierTag);
+    IdentifierTag expectedUpvoteIdentifierTag = CuratedFormulaEvent.hashedAddressTagIdentifierTag(
+       upvoteEventAsAddressableAddressTag,
+       formulaPlusOneIdentifierTag);
+    assertEquals(new IdentifierTag("-1057041578"), expectedUpvoteIdentifierTag);
 
-    assertEquals(expected.getIdentifierTag(), AbstractSetsEvent.hashedAddressTag(formulaEvent.getAddressTag()));
+    assertEquals(expected.getIdentifierTag(), CuratedFormulaEvent.hashedAddressTagIdentifierTag(
+       formulaEvent.getAddressTag(),
+       formulaEvent.getIdentifierTag()));
 
     CuratedFormulaEvent actualCuratedFormulaEventFromExpected = new CuratedFormulaEvent(expected.asGenericEventRecord());
     assertEquals(formulaEvent.getId(), actualCuratedFormulaEventFromExpected.getFormulaEventId());
@@ -66,6 +71,36 @@ public class CuratedFormulaEventTest extends EventTestFixtures {
     assertEquals(referenceTag, expected.requireFirstTag(ReferenceTag.class));
     assertEquals(formulaEvent.getFormula(), expected.getFormula());
     assertEquals(expected, actualCuratedFormulaEventFromExpected);
+  }
+
+  @Test
+  void testSplitHash() {
+    FormulaEvent formulaEvent = new FormulaEvent(
+       formulaCreator,
+       formulaPlusOneIdentifierTag,
+       defnEvent_YesYes_Upvote,
+       "+1",
+       relayArgRelay);
+
+    CuratedFormulaEvent curatedFormulaEvent = new CuratedFormulaEvent(
+       aImgIdentity,
+       formulaEvent,
+       new ReferenceTag(relayArgUrl),
+       relayArgRelay);
+
+    String formulaEventHashed = String.valueOf(
+       Objects.hash(
+       formulaEvent.getAddressTag().getKind().getValue(),
+       formulaEvent.getAddressTag().getPublicKey().toHexString(),
+       formulaEvent.getAddressTag().getIdentifierTag().getUuid()));
+
+    String actualHash =
+       String.valueOf(
+          Objects.hash(
+             formulaEventHashed,
+             curatedFormulaEvent.getAddressTag().getIdentifierTag().getUuid()));
+    assertEquals("-1057041578", actualHash);
+    assertEquals(actualHash, curatedFormulaEvent.getIdentifierTag().getUuid());
   }
 
   @Test

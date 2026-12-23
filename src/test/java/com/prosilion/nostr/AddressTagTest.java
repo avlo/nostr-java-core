@@ -1,13 +1,20 @@
 package com.prosilion.nostr;
 
 import com.prosilion.nostr.enums.Kind;
+import com.prosilion.nostr.event.AbstractSetsEvent;
+import com.prosilion.nostr.event.BadgeAwardCanonicalEvent;
+import com.prosilion.nostr.event.BadgeDefinitionGenericEvent;
+import com.prosilion.nostr.event.curated.CuratedBadgeAwardCanonicalEvent;
+import com.prosilion.nostr.event.curated.CuratedBadgeDefinitionGenericEvent;
 import com.prosilion.nostr.event.internal.Relay;
 import com.prosilion.nostr.filter.tag.AddressTagFilter;
 import com.prosilion.nostr.tag.AddressTag;
 import com.prosilion.nostr.tag.BaseTag;
 import com.prosilion.nostr.tag.IdentifierTag;
+import com.prosilion.nostr.tag.ReferenceTag;
 import com.prosilion.nostr.user.PublicKey;
 import com.prosilion.nostr.util.Util;
+import com.prosilion.util.BaseTestFixtures;
 import lombok.extern.slf4j.Slf4j;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -26,7 +33,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Slf4j
-class AddressTagTest {
+class AddressTagTest extends BaseTestFixtures {
   Kind kind = Kind.TEXT_NOTE;
   String author = "f1b419a95cb0233a11d431423b41a42734e7165fcab16081cd08ef1c90e0be75";
   PublicKey publicKey = new PublicKey(author);
@@ -249,7 +256,53 @@ class AddressTagTest {
     AddressTag tagTwoMapEntry = aTagMap.get(tagTwo);
     assertEquals(tagTwo, tagTwoMapEntry);
   }
+  
+  @Test
+  void tempAddressTagHashes() {
+    String expectedUuid = "1367861445";
+    IdentifierTag expectedIdentifierTag = new IdentifierTag(expectedUuid);
+    AddressTag curatedBadgeDefinitionEventAddressTag = new AddressTag(
+       Kind.BADGE_DEFINITION_EVENT,
+       upvoteDefnCreator.getPublicKey(),
+       upvoteIdentifierTag);
 
+    assertEquals(
+       expectedUuid,
+       AbstractSetsEvent.hashedAddressTag(curatedBadgeDefinitionEventAddressTag).getUuid());
+
+    BadgeDefinitionGenericEvent badgeDefinitionGenericEvent = new BadgeDefinitionGenericEvent(
+       upvoteDefnCreator,
+       upvoteIdentifierTag,
+       relay);
+
+    CuratedBadgeDefinitionGenericEvent curatedBadgeDefinitionGenericEvent = new CuratedBadgeDefinitionGenericEvent(
+       aImgIdentity,
+       badgeDefinitionGenericEvent,
+       new ReferenceTag(relay.getUrl()),
+       relay);
+    
+    assertEquals(expectedIdentifierTag, curatedBadgeDefinitionGenericEvent.getIdentifierTag());
+    assertEquals(badgeDefinitionGenericEvent.getId(), curatedBadgeDefinitionGenericEvent.getEventTag().getEventId());
+
+    BadgeAwardCanonicalEvent badgeAwardCanonicalEvent = new BadgeAwardCanonicalEvent(
+       submitter,
+       recipient.getPublicKey(),
+       badgeDefinitionGenericEvent);
+
+    CuratedBadgeAwardCanonicalEvent curatedBadgeAwardCanonicalEvent = new CuratedBadgeAwardCanonicalEvent(
+       aImgIdentity,
+       badgeAwardCanonicalEvent,
+       curatedBadgeDefinitionGenericEvent,
+       new ReferenceTag(relay.getUrl()),
+       relay);
+    
+    assertEquals(curatedBadgeAwardCanonicalEvent.getAddressTag(), curatedBadgeDefinitionGenericEvent.asAddressableEventAddressTag());
+    assertEquals(curatedBadgeAwardCanonicalEvent.getAwardRecipientPublicKey(), recipient.getPublicKey());
+    assertEquals(curatedBadgeAwardCanonicalEvent.getIdentifierTag().getUuid(), curatedBadgeDefinitionGenericEvent.getId());
+    assertEquals(curatedBadgeAwardCanonicalEvent.getEventTag().getEventId(), badgeAwardCanonicalEvent.getId());
+    
+  }
+    
   @Test
   void getRelayReturnsNostrException() {
     AddressTag addressTagSansRelay = new AddressTag(kind, publicKey, identifierTag);

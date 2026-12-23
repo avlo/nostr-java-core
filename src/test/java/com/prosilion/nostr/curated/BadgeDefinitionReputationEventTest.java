@@ -2,7 +2,6 @@ package com.prosilion.nostr.curated;
 
 import com.prosilion.nostr.EventTestFixtures;
 import com.prosilion.nostr.NostrException;
-import com.prosilion.nostr.event.AbstractSetsEvent;
 import com.prosilion.nostr.event.AddressableEvent;
 import com.prosilion.nostr.event.BadgeDefinitionGenericEvent;
 import com.prosilion.nostr.event.BaseEvent;
@@ -16,16 +15,14 @@ import com.prosilion.nostr.tag.BaseTag;
 import com.prosilion.nostr.tag.ExternalIdentityTag;
 import com.prosilion.nostr.tag.IdentifierTag;
 import com.prosilion.nostr.tag.ReferenceTag;
+import org.junit.jupiter.api.Test;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import org.junit.jupiter.api.Test;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 public class BadgeDefinitionReputationEventTest extends EventTestFixtures {
   public static final Relay relay = new Relay("ws://localhost:5555");
@@ -33,24 +30,24 @@ public class BadgeDefinitionReputationEventTest extends EventTestFixtures {
   private final BadgeDefinitionGenericEvent badgeDefnUpvoteEvent = new BadgeDefinitionGenericEvent(upvoteDefnCreator, upvoteIdentifierTag, relay);
   private final BadgeDefinitionGenericEvent badgeDefnDownvoteEvent = new BadgeDefinitionGenericEvent(upvoteDefnCreator, downvoteIdentifierTag, relay);
 
-  private final CuratedFormulaEvent plusOneFormulaEvent =
+  private final CuratedFormulaEvent plusOneCuratedFormulaEvent =
      new CuratedFormulaEvent(
         aImgIdentity,
         new FormulaEvent(
            formulaCreator,
-           formulaUpvoteIdentifierTag,
+           formulaPlusOneIdentifierTag,
            badgeDefnUpvoteEvent,
            PLUS_ONE_FORMULA,
            relay),
         new ReferenceTag(relayArgUrl),
         relayArgRelay);
 
-  private final CuratedFormulaEvent minusOneFormulaEvent =
+  private final CuratedFormulaEvent minusOneCuratedFormulaEvent =
      new CuratedFormulaEvent(
         aImgIdentity,
         new FormulaEvent(
            formulaCreator,
-           formulaDownvoteIdentifierTag,
+           formulaMinusOneIdentifierTag,
            badgeDefnDownvoteEvent,
            MINUS_ONE_FORMULA,
            relay),
@@ -62,23 +59,21 @@ public class BadgeDefinitionReputationEventTest extends EventTestFixtures {
 
   @Test
   void testValidBadgeDefinitionReputationEventWithPlusOneFormulaEvent() {
-    BadgeDefinitionReputationEvent expected = new BadgeDefinitionReputationEvent(
+    BadgeDefinitionReputationEvent expectedBadgeDefinitionReputationEvent = new BadgeDefinitionReputationEvent(
        aImgIdentity,
        repDefnCreator.getPublicKey(),
        reputationIdentifierTag,
        EXTERNAL_IDENTITY_TAG, relay,
-       plusOneFormulaEvent);
+       plusOneCuratedFormulaEvent);
 
-    IdentifierTag expectedIdentifierTag = AbstractSetsEvent.hashedAddressTag(badgeDefnUpvoteEvent.asAddressableEventAddressTag());
-    assertEquals(expectedIdentifierTag, plusOneFormulaEvent.getIdentifierTag());
-    assertEquals(expectedIdentifierTag, expected.getTypeSpecificTags(AddressTag.class).getFirst().getIdentifierTag());
+    assertEquals(plusOneCuratedFormulaEvent.getIdentifierTag(), expectedBadgeDefinitionReputationEvent.getTypeSpecificTags(AddressTag.class).getFirst().getIdentifierTag());
 
     BadgeDefinitionReputationEvent badgeDefinitionReputationEvent = new BadgeDefinitionReputationEvent(
-       expected.getGenericEventRecord(),
-       addressTag -> plusOneFormulaEvent);
+       expectedBadgeDefinitionReputationEvent.getGenericEventRecord(),
+       addressTag -> plusOneCuratedFormulaEvent);
 
     assertEquals(
-       expected.getCuratedFormulaEvents(),
+       expectedBadgeDefinitionReputationEvent.getCuratedFormulaEvents(),
        badgeDefinitionReputationEvent.getCuratedFormulaEvents());
   }
 
@@ -87,14 +82,14 @@ public class BadgeDefinitionReputationEventTest extends EventTestFixtures {
     assertTrue(
        assertThrows(NostrException.class, () ->
           new BadgeDefinitionReputationEvent(
-             plusOneFormulaEvent.asGenericEventRecord(),
-             addressTag -> plusOneFormulaEvent))
+             plusOneCuratedFormulaEvent.asGenericEventRecord(),
+             addressTag -> plusOneCuratedFormulaEvent))
           .getMessage().contains("Incorrect Kind [30006] (expected Kind: [30009])"));
   }
 
   @Test
   void testValidBadgeDefinitionReputationEventWithPlusOneMinusOneFormulaEvent() {
-    List<CuratedFormulaEvent> formulaEvents = List.of(plusOneFormulaEvent, minusOneFormulaEvent);
+    List<CuratedFormulaEvent> formulaEvents = List.of(plusOneCuratedFormulaEvent, minusOneCuratedFormulaEvent);
     BadgeDefinitionReputationEvent expected = new BadgeDefinitionReputationEvent(
        aImgIdentity,
        repDefnCreator.getPublicKey(),
@@ -121,9 +116,9 @@ public class BadgeDefinitionReputationEventTest extends EventTestFixtures {
        repDefnCreator.getPublicKey(),
        reputationIdentifierTag,
        EXTERNAL_IDENTITY_TAG, relay,
-       plusOneFormulaEvent, minusOneFormulaEvent);
+       plusOneCuratedFormulaEvent, minusOneCuratedFormulaEvent);
 
-    List<CuratedFormulaEvent> formulaEvents = List.of(plusOneFormulaEvent, minusOneFormulaEvent);
+    List<CuratedFormulaEvent> formulaEvents = List.of(plusOneCuratedFormulaEvent, minusOneCuratedFormulaEvent);
     BadgeDefinitionReputationEvent badgeDefinitionReputationEvent = new BadgeDefinitionReputationEvent(
        expected.getGenericEventRecord(),
        addressTag ->
@@ -144,11 +139,7 @@ public class BadgeDefinitionReputationEventTest extends EventTestFixtures {
 
   @Test
   void testValidBadgeDefinitionReputationEventWithPopulatedFormulaEvents() {
-    final String FORMULA_MINUS_ONE = "FORMULA_PLUS_ONE";
-    IdentifierTag formulaMinusOneIdentifierTag = new IdentifierTag(FORMULA_MINUS_ONE);
-    final String MINUS_ONE_FORMULA = "-1";
-
-    CuratedFormulaEvent minusOneFormulaEvent = new CuratedFormulaEvent(
+    CuratedFormulaEvent minusOneCuratedFormulaEvent = new CuratedFormulaEvent(
        aImgIdentity,
        new FormulaEvent(
           formulaCreator,
@@ -162,7 +153,7 @@ public class BadgeDefinitionReputationEventTest extends EventTestFixtures {
        new ReferenceTag(relayArgUrl),
        relayArgRelay);
 
-    List<CuratedFormulaEvent> plusOneMinusOneFormulaEvents = List.of(plusOneFormulaEvent, minusOneFormulaEvent);
+    List<CuratedFormulaEvent> plusOneMinusOneFormulaEvents = List.of(plusOneCuratedFormulaEvent, minusOneCuratedFormulaEvent);
     BadgeDefinitionReputationEvent expected = new BadgeDefinitionReputationEvent(
        aImgIdentity,
        repDefnCreator.getPublicKey(),
@@ -175,7 +166,7 @@ public class BadgeDefinitionReputationEventTest extends EventTestFixtures {
     BadgeDefinitionReputationEvent badgeDefinitionReputationEvent = new BadgeDefinitionReputationEvent(
        expected.getGenericEventRecord(),
        addressTag ->
-          Stream.of(plusOneFormulaEvent, minusOneFormulaEvent).filter(formulaEvent ->
+          Stream.of(plusOneCuratedFormulaEvent, minusOneCuratedFormulaEvent).filter(formulaEvent ->
              formulaEvent.asAddressableEventAddressTag().equals(addressTag)).findFirst().orElseThrow());
 
     List<CuratedFormulaEvent> actualFormulaEvents = badgeDefinitionReputationEvent.getCuratedFormulaEvents();
@@ -192,7 +183,7 @@ public class BadgeDefinitionReputationEventTest extends EventTestFixtures {
        repDefnCreator.getPublicKey(),
        reputationIdentifierTag,
        EXTERNAL_IDENTITY_TAG, relay,
-       plusOneFormulaEvent);
+       plusOneCuratedFormulaEvent);
 
     assertEquals(EXTERNAL_IDENTITY_TAG, badgeDefinitionReputationEvent.getExternalIdentityTag());
   }
@@ -200,11 +191,11 @@ public class BadgeDefinitionReputationEventTest extends EventTestFixtures {
   @Test
   void testInequalityEventCopies() {
     BadgeDefinitionGenericEvent badgeDefinitionUpvoteEvent = new BadgeDefinitionGenericEvent(aImgIdentity, upvoteIdentifierTag, relay);
-    CuratedFormulaEvent plusOneFormulaEvent = new CuratedFormulaEvent(
+    CuratedFormulaEvent plusOneCuratedFormulaEvent = new CuratedFormulaEvent(
        aImgIdentity,
        new FormulaEvent(
           formulaCreator,
-          formulaUpvoteIdentifierTag,
+          formulaPlusOneIdentifierTag,
           badgeDefinitionUpvoteEvent,
           PLUS_ONE_FORMULA,
           relay),
@@ -217,13 +208,13 @@ public class BadgeDefinitionReputationEventTest extends EventTestFixtures {
           repDefnCreator.getPublicKey(),
           reputationIdentifierTag,
           EXTERNAL_IDENTITY_TAG, relay,
-          plusOneFormulaEvent),
+          plusOneCuratedFormulaEvent),
        new BadgeDefinitionReputationEvent(
           aImgIdentity,
           repDefnCreator.getPublicKey(),
           reputationIdentifierTag,
           EXTERNAL_IDENTITY_TAG, relay,
-          plusOneFormulaEvent));
+          plusOneCuratedFormulaEvent));
 
     assertNotEquals(
        new BadgeDefinitionReputationEvent(
@@ -231,7 +222,7 @@ public class BadgeDefinitionReputationEventTest extends EventTestFixtures {
           repDefnCreator.getPublicKey(),
           reputationIdentifierTag,
           EXTERNAL_IDENTITY_TAG, relay,
-          plusOneFormulaEvent),
+          plusOneCuratedFormulaEvent),
        new BadgeDefinitionReputationEvent(
           aImgIdentity,
           repDefnCreator.getPublicKey(),
@@ -241,7 +232,7 @@ public class BadgeDefinitionReputationEventTest extends EventTestFixtures {
              aImgIdentity,
              new FormulaEvent(
                 formulaCreator,
-                formulaUpvoteIdentifierTag,
+                formulaPlusOneIdentifierTag,
                 badgeDefinitionUpvoteEvent,
                 PLUS_ONE_FORMULA,
                 relay),
@@ -252,12 +243,12 @@ public class BadgeDefinitionReputationEventTest extends EventTestFixtures {
   @Test
   void testInequality() {
     BadgeDefinitionGenericEvent badgeDefinitionUpvoteEvent = new BadgeDefinitionGenericEvent(aImgIdentity, upvoteIdentifierTag, relay);
-    CuratedFormulaEvent plusOneFormulaEvent =
+    CuratedFormulaEvent plusOneCuratedFormulaEvent =
        new CuratedFormulaEvent(
           aImgIdentity,
           new FormulaEvent(
              formulaCreator,
-             formulaUpvoteIdentifierTag,
+             formulaPlusOneIdentifierTag,
              badgeDefinitionUpvoteEvent,
              PLUS_ONE_FORMULA,
              relay),
@@ -270,13 +261,13 @@ public class BadgeDefinitionReputationEventTest extends EventTestFixtures {
           repDefnCreator.getPublicKey(),
           reputationIdentifierTag,
           EXTERNAL_IDENTITY_TAG, relay,
-          plusOneFormulaEvent),
+          plusOneCuratedFormulaEvent),
        new BadgeDefinitionReputationEvent(
           aImgIdentity,
           repDefnCreator.getPublicKey(),
           new IdentifierTag("DIFFERENT_REPUTATION"),
           EXTERNAL_IDENTITY_TAG, relay,
-          plusOneFormulaEvent));
+          plusOneCuratedFormulaEvent));
 
     assertNotEquals(
        new BadgeDefinitionReputationEvent(
@@ -284,7 +275,7 @@ public class BadgeDefinitionReputationEventTest extends EventTestFixtures {
           repDefnCreator.getPublicKey(),
           reputationIdentifierTag,
           EXTERNAL_IDENTITY_TAG, relay,
-          plusOneFormulaEvent),
+          plusOneCuratedFormulaEvent),
        new BadgeDefinitionReputationEvent(
           aImgIdentity,
           repDefnCreator.getPublicKey(),
@@ -294,7 +285,7 @@ public class BadgeDefinitionReputationEventTest extends EventTestFixtures {
              aImgIdentity,
              new FormulaEvent(
                 formulaCreator,
-                formulaUpvoteIdentifierTag,
+                formulaPlusOneIdentifierTag,
                 badgeDefinitionUpvoteEvent,
                 "+2",
                 relay),
@@ -307,20 +298,20 @@ public class BadgeDefinitionReputationEventTest extends EventTestFixtures {
           repDefnCreator.getPublicKey(),
           reputationIdentifierTag,
           EXTERNAL_IDENTITY_TAG, relay,
-          plusOneFormulaEvent),
-       plusOneFormulaEvent);
+          plusOneCuratedFormulaEvent),
+       plusOneCuratedFormulaEvent);
 
-    assertNotEquals(badgeDefinitionUpvoteEvent, plusOneFormulaEvent);
+    assertNotEquals(badgeDefinitionUpvoteEvent, plusOneCuratedFormulaEvent);
   }
 
   @Test
   void uniqueIdentifierTags() {
     BadgeDefinitionGenericEvent badgeDefinitionUpvoteEvent = new BadgeDefinitionGenericEvent(aImgIdentity, upvoteIdentifierTag, relay);
-    CuratedFormulaEvent plusOneFormulaEvent =
+    CuratedFormulaEvent plusOneCuratedFormulaEvent =
        new CuratedFormulaEvent(aImgIdentity,
           new FormulaEvent(
              formulaCreator,
-             formulaUpvoteIdentifierTag,
+             formulaPlusOneIdentifierTag,
              badgeDefinitionUpvoteEvent,
              PLUS_ONE_FORMULA,
              relay),
@@ -332,8 +323,7 @@ public class BadgeDefinitionReputationEventTest extends EventTestFixtures {
        aImgIdentity,
        upvoteDefnCreator.getPublicKey(),
        reputationIdentifierTag,
-       EXTERNAL_IDENTITY_TAG, baseTags, relay, List.of(plusOneFormulaEvent)
-    );
+       EXTERNAL_IDENTITY_TAG, baseTags, relay, List.of(plusOneCuratedFormulaEvent));
 
     assertEquals(1, badgeDefinitionReputationEvent.getTypeSpecificTags(IdentifierTag.class).size());
 
@@ -362,35 +352,35 @@ public class BadgeDefinitionReputationEventTest extends EventTestFixtures {
   void multipleUniqueIdentifierTags() {
     BadgeDefinitionGenericEvent badgeDefinitionUpvoteEvent = new BadgeDefinitionGenericEvent(aImgIdentity, upvoteIdentifierTag, relay);
     BadgeDefinitionGenericEvent badgeDefinitionDownvoteEvent = new BadgeDefinitionGenericEvent(aImgIdentity, downvoteIdentifierTag, relay);
-    
-    CuratedFormulaEvent plusOneFormulaEvent =
+
+    CuratedFormulaEvent plusOneCuratedFormulaEvent =
        new CuratedFormulaEvent(aImgIdentity,
           new FormulaEvent(
              formulaCreator,
-             formulaUpvoteIdentifierTag,
+             formulaPlusOneIdentifierTag,
              badgeDefinitionUpvoteEvent,
              PLUS_ONE_FORMULA,
              relay),
           new ReferenceTag(relayArgUrl),
           relayArgRelay);
-    CuratedFormulaEvent minusOneFormulaEvent =
+    CuratedFormulaEvent minusOneCuratedFormulaEvent =
        new CuratedFormulaEvent(aImgIdentity,
           new FormulaEvent(
              formulaCreator,
-             formulaDownvoteIdentifierTag,
+             formulaMinusOneIdentifierTag,
              badgeDefinitionDownvoteEvent,
              MINUS_ONE_FORMULA,
              relay),
           new ReferenceTag(relayArgUrl),
           relayArgRelay);
-    
+
     List<BaseTag> baseTags = new ArrayList<>();
     baseTags.add(new IdentifierTag("DIFFERENT_REPUTATION"));
     BadgeDefinitionReputationEvent badgeDefinitionReputationEvent = new BadgeDefinitionReputationEvent(
        aImgIdentity,
        upvoteDefnCreator.getPublicKey(),
        reputationIdentifierTag,
-       EXTERNAL_IDENTITY_TAG, baseTags, relay, List.of(plusOneFormulaEvent, minusOneFormulaEvent)
+       EXTERNAL_IDENTITY_TAG, baseTags, relay, List.of(plusOneCuratedFormulaEvent, minusOneCuratedFormulaEvent)
     );
   }
 
@@ -409,12 +399,12 @@ public class BadgeDefinitionReputationEventTest extends EventTestFixtures {
 
   @Test
   void testDuplicateFormulaEventIdentifierTagsThrowsException() {
-    CuratedFormulaEvent duplicatePlusOneFormulaEvent =
+    CuratedFormulaEvent duplicatePlusOneCuratedFormulaEvent =
        new CuratedFormulaEvent(
           aImgIdentity,
           new FormulaEvent(
              formulaCreator,
-             formulaUpvoteIdentifierTag,
+             formulaPlusOneIdentifierTag,
              badgeDefnUpvoteEvent,
              "+2",
              relay),
@@ -429,7 +419,7 @@ public class BadgeDefinitionReputationEventTest extends EventTestFixtures {
                 upvoteDefnCreator.getPublicKey(),
                 reputationIdentifierTag,
                 EXTERNAL_IDENTITY_TAG, relay,
-                List.of(plusOneFormulaEvent, duplicatePlusOneFormulaEvent))).getMessage().contains(
+                List.of(plusOneCuratedFormulaEvent, duplicatePlusOneCuratedFormulaEvent))).getMessage().contains(
           BadgeDefinitionReputationEvent.MATCHING_IDENTIFIER_TAGS_FOUND));
   }
 
@@ -442,7 +432,7 @@ public class BadgeDefinitionReputationEventTest extends EventTestFixtures {
              aImgIdentity,
              new FormulaEvent(
                 formulaCreator,
-                formulaUpvoteIdentifierTag,
+                formulaPlusOneIdentifierTag,
                 new BadgeDefinitionGenericEvent(
                    aImgIdentity,
                    upvoteIdentifierTag,
@@ -455,7 +445,7 @@ public class BadgeDefinitionReputationEventTest extends EventTestFixtures {
              aImgIdentity,
              new FormulaEvent(
                 formulaCreator,
-                new IdentifierTag(FORMULA_UNIT_UPVOTE + "_AGAIN"),
+                new IdentifierTag(FORMULA_PLUS_ONE + "_AGAIN"),
                 new BadgeDefinitionGenericEvent(
                    aImgIdentity,
                    new IdentifierTag(AWARD_UNIT_UPVOTE + "_AGAIN"),
@@ -476,7 +466,7 @@ public class BadgeDefinitionReputationEventTest extends EventTestFixtures {
        repDefnCreator.getPublicKey(),
        reputationIdentifierTag,
        EXTERNAL_IDENTITY_TAG, relay,
-       plusOneFormulaEvent);
+       plusOneCuratedFormulaEvent);
 
     assertEquals(1, expected.getCuratedFormulaEvents().size());
   }

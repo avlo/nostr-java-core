@@ -35,16 +35,16 @@ public class EventTestFixtures {
   public static final String TEST_UNIT_REPUTATION = "BADGE_DEFN_UNIT_REP";
   public static final String AWARD_UNIT_UPVOTE = "BDG_DEF_UNIT_UP";
   public static final String AWARD_UNIT_DOWNVOTE = "BDG_DEF_UNIT_DOWN";
-  public static final String FORMULA_UNIT_UPVOTE = "FORMULA_UNIT_UPVOTE";
-  public static final String FORMULA_UNIT_DOWNVOTE = "FORMULA_UNIT_DOWNVOTE";
+  public static final String FORMULA_PLUS_ONE = "FORMULA_PLUS_ONE";
+  public static final String FORMULA_MINUS_ONE = "FORMULA_MINUS_ONE";
   public static final String PLUS_ONE_FORMULA = "+1";
   public static final String MINUS_ONE_FORMULA = "-1";
 
   public static final IdentifierTag reputationIdentifierTag = new IdentifierTag(TEST_UNIT_REPUTATION);
   public static final IdentifierTag upvoteIdentifierTag = new IdentifierTag(AWARD_UNIT_UPVOTE);
   public static final IdentifierTag downvoteIdentifierTag = new IdentifierTag(AWARD_UNIT_DOWNVOTE);
-  public static final IdentifierTag formulaUpvoteIdentifierTag = new IdentifierTag(FORMULA_UNIT_UPVOTE);
-  public static final IdentifierTag formulaDownvoteIdentifierTag = new IdentifierTag(FORMULA_UNIT_DOWNVOTE);
+  public static final IdentifierTag formulaPlusOneIdentifierTag = new IdentifierTag(FORMULA_PLUS_ONE);
+  public static final IdentifierTag formulaMinusOneIdentifierTag = new IdentifierTag(FORMULA_MINUS_ONE);
   public static final Identity submitter =
 //     Identity.generateRandomIdentity();
      Identity.create("aaa4585483196998204846989544737603523651520600328805626488477202");
