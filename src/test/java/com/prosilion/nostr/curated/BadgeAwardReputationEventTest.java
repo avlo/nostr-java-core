@@ -54,7 +54,8 @@ public class BadgeAwardReputationEventTest extends EventTestFixtures {
        aImgIdentity,
        repDefnCreator.getPublicKey(),
        reputationIdentifierTag,
-       externalIdentityTag, relay,
+       externalIdentityTag,
+       relay,
        plusOneCuratedFormulaEvent);
   }
 
@@ -97,27 +98,16 @@ public class BadgeAwardReputationEventTest extends EventTestFixtures {
     assertTrue(contains(List.of(curatedBadgeAwardUpvoteEvent), plusOneCuratedFormulaEvent));
   }
 
-  private boolean contains(@NonNull List<CuratedBadgeAwardCanonicalEvent> curatedBadgeAwardCanonicalEventList, CuratedFormulaEvent curatedFormulaEvent) {
-    return curatedBadgeAwardCanonicalEventList.stream()
-       .map(curatedBadgeAwardCanonicalEvent ->
-          String.valueOf(
-             Objects.hash(
-                curatedBadgeAwardCanonicalEvent.getAddressTag().getIdentifierTag().getUuid(),
-                curatedFormulaEvent.getAddressTag().getIdentifierTag().getUuid())))
-       .toList().contains(curatedFormulaEvent.getIdentifierTag().getUuid());
-  }
-
   @Test
-  void plusTenTest() {
-    String AWARD_UNIT_TEN_VOTE = "BDG_DEF_UNIT_TEN_UP";
-    IdentifierTag tenVoteIdentifierTag = new IdentifierTag(AWARD_UNIT_TEN_VOTE);
-    BadgeDefinitionGenericEvent defnEvent_TenVote = new BadgeDefinitionGenericEvent(upvoteDefnCreator, tenVoteIdentifierTag, List.of(baseTagsRelayTag), "", relayArgRelay);
+  void testPostHashFormulaTenEventIdentifierEquality() {
+    final String FORMULA_PLUS_TEN_UUID = "FORMULA_PLUS_TEN";
+    IdentifierTag formulaPlusTenIdentifierTag = new IdentifierTag(FORMULA_PLUS_TEN_UUID);
 
     BadgeAwardCanonicalEvent badgeAwardTenVoteEvent =
        new BadgeAwardCanonicalEvent(
           submitter,
           recipient.getPublicKey(),
-          defnEvent_TenVote,
+          defnEvent_YesYes_Upvote,
           List.of(baseTagsRelayTag),
           relayArgRelay);
 
@@ -128,19 +118,31 @@ public class BadgeAwardReputationEventTest extends EventTestFixtures {
        new ReferenceTag(relayArgUrl),
        relayArgRelay);
 
-    String PLUS_TEN_FORMULA = "+10";
+    FormulaEvent plusTenFormulaEvent = new FormulaEvent(
+       formulaCreator,
+       formulaPlusTenIdentifierTag,
+       defnEvent_YesYes_Upvote,
+       "+10",
+       relay);
+    
     CuratedFormulaEvent plusTenCuratedFormulaEvent =
        new CuratedFormulaEvent(
           aImgIdentity,
-          new FormulaEvent(
-             formulaCreator,
-             tenVoteIdentifierTag,
-             badgeDefnUpvoteEvent,
-             PLUS_TEN_FORMULA, relay),
+          plusTenFormulaEvent,
           new ReferenceTag(relayArgUrl),
           relayArgRelay);
 
-    contains(List.of(curatedBadgeAwardTenVoteEvent), plusTenCuratedFormulaEvent);
+    assertTrue(contains(List.of(curatedBadgeAwardTenVoteEvent), plusTenCuratedFormulaEvent));
+  }
+
+  private boolean contains(@NonNull List<CuratedBadgeAwardCanonicalEvent> curatedBadgeAwardCanonicalEventList, CuratedFormulaEvent curatedFormulaEvent) {
+    return curatedBadgeAwardCanonicalEventList.stream()
+       .map(curatedBadgeAwardCanonicalEvent ->
+          String.valueOf(
+             Objects.hash(
+                curatedBadgeAwardCanonicalEvent.getAddressTag().getIdentifierTag().getUuid(),
+                curatedFormulaEvent.getAddressTag().getIdentifierTag().getUuid())))
+       .toList().contains(curatedFormulaEvent.getIdentifierTag().getUuid());
   }
 
   @Test

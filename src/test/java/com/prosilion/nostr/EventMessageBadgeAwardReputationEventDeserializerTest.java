@@ -81,7 +81,7 @@ public class EventMessageBadgeAwardReputationEventDeserializerTest extends Event
   @Test
   void testDeserializeBadgeAwardReputationEventObject() throws IOException {
     ExternalIdentityTag externalIdentityTag = new ExternalIdentityTag("platform", "identity", "proof");
-    IdentifierTag formulaPlusOneIdentifierTag = new IdentifierTag(FORMULA_PLUS_ONE);
+    IdentifierTag formulaPlusOneIdentifierTag = new IdentifierTag(FORMULA_PLUS_ONE_UUID);
 
     BadgeDefinitionGenericEvent badgeDefnUpvoteEvent = new BadgeDefinitionGenericEvent(upvoteDefnCreator, upvoteIdentifierTag, relay);
 
@@ -117,7 +117,7 @@ public class EventMessageBadgeAwardReputationEventDeserializerTest extends Event
     String signature = actualBadgeAwardReputationEvent.getSignature().toString();
 
     String json = "[\"EVENT\",{\"id\":\"" + eventId + "\",\"pubkey\":\"" + aImgIdentity.getPublicKey().toHexString() + "\",\"created_at\":" + createdAt + ",\"kind\":8,\"tags\":[" +
-       "[\"a\",\"30009:" + repDefnCreator.getPublicKey().toHexString() + ":" + TEST_UNIT_REPUTATION + "\",\"" + relayArgUrl + "\"]," +
+       "[\"a\",\"30009:" + repDefnCreator.getPublicKey().toHexString() + ":" + TEST_UNIT_REPUTATION_UUID + "\",\"" + relayArgUrl + "\"]," +
        "[\"p\",\"" + recipient.getPublicKey().toHexString() + "\"]," +
        "[\"relay\",\"" + relay.getUrl() + "\"]," +
        "[\"i\",\"platform:identity\",\"proof\"]" +

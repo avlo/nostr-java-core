@@ -74,12 +74,12 @@ public class CuratedFormulaEventTest extends EventTestFixtures {
   }
 
   @Test
-  void testSplitHash() {
+  void testUpvoteHash() {
     FormulaEvent formulaEvent = new FormulaEvent(
        formulaCreator,
        formulaPlusOneIdentifierTag,
        defnEvent_YesYes_Upvote,
-       "+1",
+       PLUS_ONE_FORMULA,
        relayArgRelay);
 
     CuratedFormulaEvent curatedFormulaEvent = new CuratedFormulaEvent(
@@ -88,19 +88,55 @@ public class CuratedFormulaEventTest extends EventTestFixtures {
        new ReferenceTag(relayArgUrl),
        relayArgRelay);
 
-    String formulaEventHashed = String.valueOf(
+    AddressTag addressTag = formulaEvent.getAddressTag();
+    String innerHash = String.valueOf(
        Objects.hash(
-       formulaEvent.getAddressTag().getKind().getValue(),
-       formulaEvent.getAddressTag().getPublicKey().toHexString(),
-       formulaEvent.getAddressTag().getIdentifierTag().getUuid()));
+       addressTag.getKind().getValue(),
+       addressTag.getPublicKey().toHexString(),
+       addressTag.getIdentifierTag().getUuid()));
 
-    String actualHash =
+    String outerHash =
        String.valueOf(
           Objects.hash(
-             formulaEventHashed,
+             innerHash,
              curatedFormulaEvent.getAddressTag().getIdentifierTag().getUuid()));
-    assertEquals("-1057041578", actualHash);
-    assertEquals(actualHash, curatedFormulaEvent.getIdentifierTag().getUuid());
+    assertEquals(outerHash, curatedFormulaEvent.getIdentifierTag().getUuid());
+    IdentifierTag identifierTag = CuratedFormulaEvent.hashedAddressTagIdentifierTag(addressTag, formulaPlusOneIdentifierTag);
+    assertEquals("-1057041578", outerHash);
+    assertEquals(curatedFormulaEvent.getIdentifierTag(), identifierTag);
+  }
+  
+  @Test
+  void testDownvoteHash() {
+    FormulaEvent formulaEvent = new FormulaEvent(
+       formulaCreator,
+       formulaMinusOneIdentifierTag,
+       defnEvent_YesYes_Downvote,
+       MINUS_ONE_FORMULA,
+       relayArgRelay);
+
+    CuratedFormulaEvent curatedFormulaEvent = new CuratedFormulaEvent(
+       aImgIdentity,
+       formulaEvent,
+       new ReferenceTag(relayArgUrl),
+       relayArgRelay);
+
+    AddressTag addressTag = formulaEvent.getAddressTag();
+    String innerHash = String.valueOf(
+       Objects.hash(
+          addressTag.getKind().getValue(),
+          addressTag.getPublicKey().toHexString(),
+          addressTag.getIdentifierTag().getUuid()));
+
+    String outerHash =
+       String.valueOf(
+          Objects.hash(
+             innerHash,
+             curatedFormulaEvent.getAddressTag().getIdentifierTag().getUuid()));
+    assertEquals(outerHash, curatedFormulaEvent.getIdentifierTag().getUuid());
+    IdentifierTag identifierTag = CuratedFormulaEvent.hashedAddressTagIdentifierTag(addressTag, formulaMinusOneIdentifierTag);
+    assertEquals("1953433480", outerHash);
+    assertEquals(curatedFormulaEvent.getIdentifierTag(), identifierTag);
   }
 
   @Test

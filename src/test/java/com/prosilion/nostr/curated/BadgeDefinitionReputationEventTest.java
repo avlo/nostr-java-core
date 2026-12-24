@@ -54,9 +54,6 @@ public class BadgeDefinitionReputationEventTest extends EventTestFixtures {
         new ReferenceTag(relayArgUrl),
         relayArgRelay);
 
-  public BadgeDefinitionReputationEventTest() {
-  }
-
   @Test
   void testValidBadgeDefinitionReputationEventWithPlusOneFormulaEvent() {
     BadgeDefinitionReputationEvent expectedBadgeDefinitionReputationEvent = new BadgeDefinitionReputationEvent(
@@ -445,10 +442,10 @@ public class BadgeDefinitionReputationEventTest extends EventTestFixtures {
              aImgIdentity,
              new FormulaEvent(
                 formulaCreator,
-                new IdentifierTag(FORMULA_PLUS_ONE + "_AGAIN"),
+                new IdentifierTag(FORMULA_PLUS_ONE_UUID + "_AGAIN"),
                 new BadgeDefinitionGenericEvent(
                    aImgIdentity,
-                   new IdentifierTag(AWARD_UNIT_UPVOTE + "_AGAIN"),
+                   new IdentifierTag(AWARD_UNIT_UPVOTE_UUID + "_AGAIN"),
                    relay),
                 PLUS_ONE_FORMULA,
                 relay),

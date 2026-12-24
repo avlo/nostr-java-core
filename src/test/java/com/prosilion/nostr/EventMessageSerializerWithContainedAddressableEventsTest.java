@@ -228,9 +228,9 @@ public class EventMessageSerializerWithContainedAddressableEventsTest extends Ev
   }
 
   private String expectedStringEventMessageAddressTagBadgeAwardCanonicalEvent() {
-    String withUrl = "\"" + EventTestFixtures.FORMULA_PLUS_ONE + "\",\"" + relayArgUrl + "\"";
+    String withUrl = "\"" + EventTestFixtures.FORMULA_PLUS_ONE_UUID + "\",\"" + relayArgUrl + "\"";
     String relayTag = ",[\"relay\",\"ws://localhost:5555\"]";
-    return "[\"EVENT\",{\"id\":\"" + badgeAwardCanonicalEventWithAddressTagEventId + "\",\"pubkey\":\"" + submitter.getPublicKey().toHexString() + "\",\"created_at\":" + badgeAwardCanonicalEventWithAddressTagCreatedAt + ",\"kind\":8,\"tags\":[[\"a\",\"30009:" + upvoteDefnCreator.getPublicKey().toHexString() + ":" + EventTestFixtures.AWARD_UNIT_UPVOTE + "\"],[\"p\",\"" + upvotedUserPubkey + "\"]" + relayTag + "],\"content\":\"\",\"sig\":\"" + badgeAwardCanonicalEventWithAddressTagSignature + "\"}]";
+    return "[\"EVENT\",{\"id\":\"" + badgeAwardCanonicalEventWithAddressTagEventId + "\",\"pubkey\":\"" + submitter.getPublicKey().toHexString() + "\",\"created_at\":" + badgeAwardCanonicalEventWithAddressTagCreatedAt + ",\"kind\":8,\"tags\":[[\"a\",\"30009:" + upvoteDefnCreator.getPublicKey().toHexString() + ":" + EventTestFixtures.AWARD_UNIT_UPVOTE_UUID + "\"],[\"p\",\"" + upvotedUserPubkey + "\"]" + relayTag + "],\"content\":\"\",\"sig\":\"" + badgeAwardCanonicalEventWithAddressTagSignature + "\"}]";
   }
 
   private String expectedStringFollowSetsEventMessageAddressTagGenericEventRecord() {
